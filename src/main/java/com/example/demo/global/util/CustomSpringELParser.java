@@ -30,6 +30,15 @@ public class CustomSpringELParser {
     }
 
     public static Object getDynamicValue(String[] parameterNames, Object[] args, String key) {
+    	
+        // 파라미터 이름(couponIssueRequestDto 등)은 컴파일할 때 -parameters 옵션을 줘야 class 파일에 남음
+        // 이 옵션 없이 컴파일되면 이름이 null 이라서 "#couponIssueRequestDto.couponId" 를 해석할 수 없음
+        if (parameterNames == null) {
+            throw new IllegalStateException(
+                    "메서드 파라미터 이름을 읽을 수 없어 락 키(" + key + ")를 만들 수 없습니다. "
+                    + "Eclipse: Preferences > Java > Compiler > 'Store information about method parameters' 체크 후 Project > Clean");
+        }
+    	
         StandardEvaluationContext context = new StandardEvaluationContext();
 
         for (int i = 0; i < parameterNames.length; i++) {

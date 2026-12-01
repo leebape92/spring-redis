@@ -44,8 +44,6 @@ public class DistributedLockAspect {
 
     @Around("@annotation(distributedLock)")
     public Object lock(ProceedingJoinPoint joinPoint, DistributedLock distributedLock) throws Throwable {
-    	log.info("joinPoint: {}", joinPoint);
-    	log.info("distributedLock: {}", distributedLock);
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         
         // 1. SpEL을 통해 키 기반 값 획득 (단일 값 혹은 List)
