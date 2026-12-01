@@ -1,55 +1,42 @@
 package com.example.demo.global.util;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
-// SpEL(Spring Expression Language)
-// Expression Language(표현 언어)
+import lombok.extern.log4j.Log4j2;
+
+// SpEL(Spring Expression Language) : 표현 언어
+// @DistributedLock(key = "#couponIssueRequestDto.couponId") 처럼 문자열로 적은 표현식을
+// 실제 메서드 파라미터 값으로 바꿔주는 역할
+
+// 동작 순서 (ex. #orderCreateRequestDto.orderItemRequests.![productId])
+// 1. 설계도 분석 (parseExpression(key))
+//    #     : 변수 이름
+//    .     : 객체 안의 필드(getter)
+//    ![..] : 리스트 요소를 하나씩 꺼내서 특정 값만 모음 (Projection)
+// 2. 재료 찾기 (getValue(context, ...))
+//    context 에 넣어둔 파라미터 객체를 리플렉션으로 접근해서 getOrderItemRequests() 호출
+// 3. 데이터 가공 및 결과 생성
+//    각 요소마다 getProductId()를 호출해서 결과값들(예: 101, 102)을 새로운 ArrayList로 만듦
+@Log4j2
 public class CustomSpringELParser {
-	public static Object getDynamicValue(String[] parameterNames, Object[] args, String key) {
-		
-		// 1. 추적용 Map 선언
-//		Map<String, Object> contextDump = new HashMap<>();
-		
-		ExpressionParser parser = new SpelExpressionParser();
-		StandardEvaluationContext context = new StandardEvaluationContext();
-		
-		
-		for (int i = 0; i < parameterNames.length; i++) {
-			System.out.println("파라미터 이름: " + parameterNames[i] + ", 값: " + args[i]);
+
+    // 파서는 상태가 없으므로 매번 생성하지 않고 재사용
+    private static final ExpressionParser PARSER = new SpelExpressionParser();
+
+    private CustomSpringELParser() {
+        // 유틸 클래스는 객체 생성 방지
+    }
+
+    public static Object getDynamicValue(String[] parameterNames, Object[] args, String key) {
+        StandardEvaluationContext context = new StandardEvaluationContext();
+
+        for (int i = 0; i < parameterNames.length; i++) {
             context.setVariable(parameterNames[i], args[i]);
-            
-//            contextDump.put(parameterNames[i], args[i]); // 추적용
         }
-		
-//		System.out.println("contextDumps:::" + contextDump);
-		
-		
-//		1. 설계도 분석 (parseExpression(key))
-//		parser는 먼저 전달받은 문자열 #orderCreateRequestDto.orderItemRequests.![productId]를 읽고 구조를 분석(Parsing)합니다. 이때는 실제 데이터가 무엇인지는 모릅니다.
-//		#: "아, 이건 변수 이름이구나."
-//		. : "그 객체 안에 있는 필드(혹은 getter)를 찾아야겠군."
-//		![...]: "이건 리스트의 요소를 하나씩 꺼내서 특정 값만 모으라는 뜻이구나(Projection)."
-//
-//		2. 재료 찾기 (getValue(context, ...))
-//		이제 분석된 설계도를 들고 context를 뒤집니다.
-//		context 안에는 아까 for문을 돌면서 넣어둔 orderCreateRequestDto 객체가 들어있죠?
-//		SpEL 엔진은 **리플렉션(Reflection)**이라는 기술을 사용해 실제 자바 객체의 메모리 주소로 접근합니다.
-//		orderCreateRequestDto.getOrderItemRequests() 메서드를 호출해서 리스트 데이터를 가져옵니다.
-//
-//		3. 데이터 가공 및 결과 생성
-//		질문자님이 쓰신 ![productId]는 SpEL의 아주 강력한 기능입니다. 내부적으로는 다음과 같이 동작합니다.
-//		가져온 리스트를 한 바퀴 돕니다.
-//		각 요소(OrderItemRequest)마다 getProductId()를 호출합니다.
-//		그 결과값들(예: 101, 102)을 모아서 **새로운 ArrayList**를 만듭니다.
-//
-        Object value = parser.parseExpression(key).getValue(context, Object.class);
-        System.out.println("value:::" + value);
-        
+
+        Object value = PARSER.parseExpression(key).getValue(context, Object.class);
         return value;
-	}
+    }
 }

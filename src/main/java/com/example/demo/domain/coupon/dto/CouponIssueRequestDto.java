@@ -7,11 +7,11 @@ import lombok.ToString;
 
 @Getter
 @ToString
-@NoArgsConstructor // 기본 생성자(매개변수가 없는 생성자)를 생성합니다.
-@AllArgsConstructor // 클래스의 모든 필드를 매개변수로 받는 생성자를 생성합니다.
+@NoArgsConstructor // 기본 생성자 (JSON 역직렬화용)
+@AllArgsConstructor // 모든 필드를 매개변수로 받는 생성자 (필드 2개라 순서 실수 위험이 적음)
 public class CouponIssueRequestDto {
-	
-	Long couponId;
-	Long userId;
-	
+
+    private Long couponId;
+    private Long userId;
+
 }

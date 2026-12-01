@@ -5,42 +5,41 @@ import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class RedisLockManager {
-	private final RedissonClient redissonClient;
 
-    // Aspect에서 호출하는 메서드: Redisson의 RLock 객체를 반환합니다.
+    private final RedissonClient redissonClient;
+
+    // Aspect에서 호출: Redisson의 RLock 객체를 반환
     public RLock getLock(String key) {
-        return redissonClient.getLock(key);
+        RLock lock = redissonClient.getLock(key);
+        return lock;
     }
 
-    // 락을 하나로 묶는 MultiLock 생성
+    // 여러 락을 하나로 묶는 MultiLock 생성
     public RLock getMultiLock(RLock[] locks) {
-        return redissonClient.getMultiLock(locks);
+        RLock multiLock = redissonClient.getMultiLock(locks);
+        return multiLock;
     }
 
-    // 락 해제 로직: 안전한 해제를 위해 체크 로직을 포함합니다.
+    // 락 해제
     public void unlock(RLock lock) {
-    	if (lock == null) return;
+        if (lock == null) {
+            return;
+        }
 
         try {
-            // 1. 먼저 현재 쓰레드가 락을 가지고 있는지 확인 시도
-            // (일반 RLock은 여기서 걸러져서 성능상 이점 + 불필요한 예외 방지)
-            if (lock.isHeldByCurrentThread()) {
-                lock.unlock();
-            }
-        } catch (UnsupportedOperationException e) {
-            // 2. MultiLock의 경우 isHeldByCurrentThread() 호출 시 이 예외가 발생함
-            // MultiLock은 그냥 바로 unlock() 시도 (내부에서 알아서 체크함)
-            try {
-                lock.unlock();
-            } catch (IllegalMonitorStateException ie) {
-                // 이미 만료되었거나 소유권이 없는 경우 무시
-            }
+            // MultiLock은 isHeldByCurrentThread()를 지원하지 않기 때문에 바로 unlock() 호출
+            // (Aspect에서 락을 획득한 경우에만 이 메서드를 호출함)
+            lock.unlock();
         } catch (IllegalMonitorStateException e) {
-            // 일반 락인데 소유권이 없는 경우 무시
+            // leaseTime이 지나 락이 이미 자동 해제된 경우
+            // -> 트랜잭션이 leaseTime보다 오래 걸렸다는 뜻이므로 leaseTime을 늘려야 함
+            log.warn("이미 해제된 락입니다. leaseTime 설정을 확인하세요. {}", e.getMessage());
         }
     }
 }

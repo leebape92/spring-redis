@@ -30,7 +30,7 @@ public class OrderEntity {
 
     // mappedBy는 연관관계의 주인인 OrderItemEntity의 필드명과 일치시켜야 함
     @OneToMany(mappedBy = "orderEntity", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItemEntity> OrderItemEntityList = new ArrayList<>();
+    private List<OrderItemEntity> orderItemEntityList = new ArrayList<>();
 
     @Column(nullable = false)
     private BigDecimal totalPrice; // 총 결제 금액
@@ -49,10 +49,10 @@ public class OrderEntity {
 
     // == 비즈니스 로직: 주문 상품 추가 및 총액 계산 ==
     public void addOrderItem(OrderItemEntity orderItemEntity) {
-    	// 1. 메모리 상의 리스트에 추가 (Order 객체가 Item을 알게 됨)
-    	OrderItemEntityList.add(orderItemEntity);
-    	
-    	// 2. Item 객체에게도 주인(Order)이 누구인지 알려줌 (양방향 연결)
+        // 1. 메모리 상의 리스트에 추가 (Order 객체가 Item을 알게 됨)
+        orderItemEntityList.add(orderItemEntity);
+        
+        // 2. Item 객체에게도 주인(Order)이 누구인지 알려줌 (양방향 연결)
         // 이 작업이 있어야 DB의 TB_ORDER_ITEM.order_id 외래키가 채워집니다!
         orderItemEntity.assignOrder(this);
         

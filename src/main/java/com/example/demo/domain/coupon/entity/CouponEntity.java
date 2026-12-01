@@ -16,19 +16,16 @@ import lombok.ToString;
 
 // @AllArgsConstructor 지양하는 이유
 // 필드의 순서가 바뀌면 버그가 발생
-//  
-// ex) private String name; 
+//
+// ex) private String name;
 //     private int age;
-// Person person = new Person("테스트",30); 정상
-
+//     Person person = new Person("테스트", 30); 정상
+//
 // 필드의 순서가 바뀜
-// private int age;
-// private String name; 
-// // Person person = new Person("테스트",30); 에러
-
-
-
-
+//     private int age;
+//     private String name;
+//     Person person = new Person("테스트", 30); 에러
+// -> 생성자에 @Builder를 붙여서 필드 이름으로 값을 넣도록 함
 
 @Entity
 @Table(name = "tb_coupon")
@@ -57,24 +54,24 @@ public class CouponEntity {
     private LocalDateTime startDate; // 시작일
     private LocalDateTime endDate;   // 종료일
 
-    // 빌더를 클래스가 아닌 이 생성자에 붙입니다.
     @Builder
-    public CouponEntity(String couponName, Double discountRate, Integer totalQuantity,   
-    			Integer currentQuantity, LocalDateTime startDate, LocalDateTime endDate) {
+    public CouponEntity(String couponName, Double discountRate, Integer totalQuantity,
+                        Integer currentQuantity, LocalDateTime startDate, LocalDateTime endDate) {
         this.couponName = couponName;
         this.discountRate = discountRate;
         this.totalQuantity = totalQuantity;
-        this.currentQuantity = currentQuantity; 
+        this.currentQuantity = currentQuantity;
         this.startDate = startDate;
         this.endDate = endDate;
     }
 
     /**
      * 쿠폰 수량 차감
+     * 비즈니스 규칙 위반이므로 IllegalStateException 사용 (GlobalExceptionHandler에서 409 응답)
      */
     public void decreaseQuantity() {
         if (this.currentQuantity <= 0) {
-            throw new RuntimeException("남은 쿠폰 수량이 없습니다. (ID: " + this.couponId + ")");
+            throw new IllegalStateException("남은 쿠폰 수량이 없습니다. (ID: " + this.couponId + ")");
         }
         this.currentQuantity -= 1;
     }
@@ -84,6 +81,7 @@ public class CouponEntity {
      */
     public boolean isValidDate() {
         LocalDateTime now = LocalDateTime.now();
-        return now.isAfter(startDate) && now.isBefore(endDate);
+        boolean valid = now.isAfter(startDate) && now.isBefore(endDate);
+        return valid;
     }
 }

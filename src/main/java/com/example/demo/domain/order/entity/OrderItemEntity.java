@@ -48,10 +48,11 @@ public class OrderItemEntity {
 
     // 해당 품목의 총액 (단가 * 수량)
     public BigDecimal getTotalItemPrice() {
-        return orderPrice.multiply(new BigDecimal(orderQuantity));
+        BigDecimal totalItemPrice = orderPrice.multiply(BigDecimal.valueOf(orderQuantity));
+        return totalItemPrice;
     }
 
- // 외부 노출 최소화
+    // 같은 패키지(OrderEntity)에서만 호출하도록 외부 노출 최소화
     protected void assignOrder(OrderEntity orderEntity) {
         this.orderEntity = orderEntity;
     }

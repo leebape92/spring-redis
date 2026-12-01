@@ -35,7 +35,8 @@ public class StockEntity {
     // 재고 감소 로직 (DB 반영용)
     public void decrease(Integer quantity) {
         if (this.quantity < quantity) {
-            throw new RuntimeException("재고가 부족합니다.");
+            throw new IllegalStateException(
+                    "재고가 부족합니다. (상품 ID: " + this.productId + ", 현재 재고: " + this.quantity + ", 요청 수량: " + quantity + ")");
         }
         this.quantity -= quantity;
     }

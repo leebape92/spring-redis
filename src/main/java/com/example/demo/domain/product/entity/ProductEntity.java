@@ -52,7 +52,7 @@ public class ProductEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // 기본 생성자
+    // createdAt, updatedAt 은 생성 시점에 자동으로 채움
     @Builder
     public ProductEntity(String productName, String description, BigDecimal productPrice, Integer status) {
         this.productName = productName;
@@ -62,18 +62,4 @@ public class ProductEntity {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
-    
-    
-
-//    // === 비즈니스 로직 ===
-//    public void decreaseStock(int quantity) {
-//        if (this.stockQuantity < quantity) {
-//            throw new IllegalStateException("재고가 부족합니다. 현재 재고: " + this.stockQuantity);
-//        }
-//        this.stockQuantity -= quantity;
-//    }
-//
-//    public void increaseStock(int quantity) {
-//        this.stockQuantity += quantity;
-//    }
 }

@@ -1,54 +1,25 @@
 package com.example.demo.global.config;
 
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-@Service
+import lombok.RequiredArgsConstructor;
+
+// RedisTemplate을 감싸서 자주 쓰는 기능만 제공하는 유틸
+// key > user:1
+// value > User(id=2, name=test21, age=21)
+// RedisConfig 에서 지정한 직렬화 규칙을 따라서 저장
+//   key   : StringRedisSerializer           > "user:1"
+//   value : GenericJackson2JsonRedisSerializer > { "id":1, "name":"test", "age":11 }
+@Component
+@RequiredArgsConstructor
 public class RedisUtil {
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
-    
-//    public void save(String key, Object value, long ttlSeconds) {
-//    	System.out.println("key :::" + key);
-//    	System.out.println("value :::" + value);
-//    	System.out.println("ttlSeconds ::: " + ttlSeconds);
-//        redisTemplate.opsForValue().set(key, value, ttlSeconds, TimeUnit.SECONDS);
-//    }
-//    
-//    public Object get(String key) {
-//        return redisTemplate.opsForValue().get(key);
-//    }
-//    
-//    // 단건조회
-//    public ValueOperations<String, Object> opsForValue() {
-//        return redisTemplate.opsForValue();
-//    }
-//    
-//    // 다건조회
-//    public ListOperations<String, Object> getListOperations() {
-//        return redisTemplate.opsForList();
-//    }
-//
-//    public void delete(String key) {
-//        redisTemplate.delete(key);
-//    }
-//
-//    public boolean exists(String key) {
-//        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
-//    }
-//    
-//    public Set<String> getAllKeys() {
-//        return redisTemplate.keys("*");
-//    }
-    
- // 1. 저장 (명칭 변경 및 TTL 자동 처리)
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    // 1. 저장 (ttlSeconds가 0 이하면 만료 없이 저장)
     public void set(String key, Object value, long ttlSeconds) {
         if (ttlSeconds > 0) {
             redisTemplate.opsForValue().set(key, value, ttlSeconds, TimeUnit.SECONDS);
@@ -59,30 +30,37 @@ public class RedisUtil {
 
     // 2. 단건 조회
     public Object get(String key) {
-        return redisTemplate.opsForValue().get(key);
+        Object value = redisTemplate.opsForValue().get(key);
+        return value;
     }
 
     // 3. 존재 여부
     public boolean hasKey(String key) {
-        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
+        boolean exists = Boolean.TRUE.equals(redisTemplate.hasKey(key));
+        return exists;
     }
 
-    // 4. 원자적 감소 (재고/쿠폰 필수 메서드)
+    // 4. 원자적 감소 (재고/쿠폰)
     public Long decrement(String key, long delta) {
-        return redisTemplate.opsForValue().decrement(key, delta);
+        Long result = redisTemplate.opsForValue().decrement(key, delta);
+        return result;
     }
 
-    // 5. 원자적 증가 (조회수/재고 복구 필수 메서드)
+    // 5. 원자적 증가 (조회수/재고 복구)
     public Long increment(String key, long delta) {
-        return redisTemplate.opsForValue().increment(key, delta);
+        Long result = redisTemplate.opsForValue().increment(key, delta);
+        return result;
     }
 
     // 6. 삭제
     public boolean delete(String key) {
-        return Boolean.TRUE.equals(redisTemplate.delete(key));
+        boolean deleted = Boolean.TRUE.equals(redisTemplate.delete(key));
+        return deleted;
     }
 
     // 7. 유효시간 설정/갱신
     public boolean expire(String key, long ttlSeconds) {
-        return Boolean.TRUE.equals(redisTemplate.expire(key, ttlSeconds, TimeUnit.SECONDS));
-    }}
+        boolean updated = Boolean.TRUE.equals(redisTemplate.expire(key, ttlSeconds, TimeUnit.SECONDS));
+        return updated;
+    }
+}
