@@ -1,4 +1,4 @@
-package com.example.demo.global.config;
+package com.example.demo.global.lock;
 
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;

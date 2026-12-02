@@ -1,4 +1,4 @@
-package com.example.demo.order;
+package com.example.demo.domain.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -16,7 +16,7 @@ import com.example.demo.domain.order.dto.OrderCreateRequestDto;
 import com.example.demo.domain.order.dto.OrderItemRequestDto;
 import com.example.demo.domain.order.entity.OrderEntity;
 import com.example.demo.domain.order.repository.OrderRepository;
-import com.example.demo.domain.order.service.OrderCreateFacade;
+import com.example.demo.domain.order.facade.OrderCreateFacade;
 import com.example.demo.domain.product.dto.ProductCreateRequestDto;
 import com.example.demo.domain.product.repository.ProductRepository;
 import com.example.demo.domain.product.service.ProductService;

@@ -1,9 +1,10 @@
-package com.example.demo.domain.order.service;
+package com.example.demo.domain.order.facade;
 
 import org.springframework.stereotype.Component;
 
 import com.example.demo.domain.order.dto.OrderCreateRequestDto;
-import com.example.demo.global.annotation.DistributedLock;
+import com.example.demo.domain.order.service.OrderService;
+import com.example.demo.global.lock.DistributedLock;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

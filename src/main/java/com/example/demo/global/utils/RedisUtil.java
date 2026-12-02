@@ -1,4 +1,4 @@
-package com.example.demo.global.config;
+package com.example.demo.global.utils;
 
 import java.util.concurrent.TimeUnit;
 
@@ -63,4 +63,11 @@ public class RedisUtil {
         boolean updated = Boolean.TRUE.equals(redisTemplate.expire(key, ttlSeconds, TimeUnit.SECONDS));
         return updated;
     }
+    
+    public boolean setIfAbsent(String key, Object value, long ttlSeconds) {
+        boolean saved = Boolean.TRUE.equals(
+                redisTemplate.opsForValue().setIfAbsent(key, value, ttlSeconds, TimeUnit.SECONDS));
+        return saved;
+    }
+    
 }

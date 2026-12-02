@@ -8,6 +8,7 @@ import com.example.demo.domain.product.entity.ProductEntity;
 import com.example.demo.domain.product.repository.ProductRepository;
 import com.example.demo.domain.stock.entity.StockEntity;
 import com.example.demo.domain.stock.repository.StockRepository;
+import com.example.demo.global.utils.RedisUtil;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +20,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final StockRepository stockRepository;
+    private final RedisUtil redisUtil; 
 
     /**
      * 상품 등록 (상품 + 재고를 하나의 트랜잭션으로 저장)
@@ -38,5 +40,13 @@ public class ProductService {
 
         Long productId = savedProduct.getProductId();
         return productId;
+    }
+    
+    public Long increaseViewCount(Long productId) {
+        String key = "product:view:" + productId;
+
+        // INCR 은 Redis 안에서 한 번에 처리되므로 동시에 1000명이 조회해도 숫자가 정확함
+        Long viewCount = redisUtil.increment(key, 1);
+        return viewCount;
     }
 }

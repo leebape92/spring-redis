@@ -57,10 +57,15 @@ public class RedisConfig {
         return template;
     }
 
+    
+    
+    /**
+     * Redis 서버에 명령을 보내는 클라이언트
+     */
     @Bean
     public RedissonClient redissonClient() {
         String address = "redis://" + host + ":" + port;
-
+        
         Config config = new Config();
         SingleServerConfig serverConfig = config.useSingleServer()
                 .setAddress(address)
@@ -70,6 +75,7 @@ public class RedisConfig {
             serverConfig.setPassword(password);
         }
 
-        return Redisson.create(config);
+        RedissonClient redissonClient = Redisson.create(config);
+        return redissonClient;
     }
 }

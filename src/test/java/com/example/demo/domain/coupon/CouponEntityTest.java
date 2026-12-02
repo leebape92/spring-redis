@@ -1,4 +1,4 @@
-package com.example.demo.coupon;
+package com.example.demo.domain.coupon;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

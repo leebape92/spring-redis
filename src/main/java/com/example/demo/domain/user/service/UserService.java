@@ -1,12 +1,15 @@
 package com.example.demo.domain.user.service;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
 import com.example.demo.domain.user.entity.UserEntity;
 import com.example.demo.domain.user.repository.UserRepository;
-import com.example.demo.global.annotation.DistributedLock;
-import com.example.demo.global.config.RedisUtil;
+import com.example.demo.global.lock.DistributedLock;
+import com.example.demo.global.utils.RedisUtil;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,7 +48,35 @@ public class UserService {
 
         return savedUser;
     }
+    
+    public UserEntity getUser(Long userId) {
+        String cacheKey = createUserKey(userId);
 
+        // 1. Redis에 있으면 DB를 거치지 않고 반환
+        Object cachedData = redisUtil.get(cacheKey);
+        if (cachedData != null) {
+            log.info("캐시에서 조회: {}", cacheKey);
+            UserEntity cachedUser = (UserEntity) cachedData;
+            return cachedUser;
+        }
+
+        // 2. 없으면 DB 조회 후 Redis에 5분간 저장
+        log.info("DB에서 조회: {}", cacheKey);
+        UserEntity userEntity = findUser(userId);
+        redisUtil.set(cacheKey, userEntity, CACHE_TTL);
+        return userEntity;
+    }
+
+    private UserEntity findUser(Long userId) {
+        Optional<UserEntity> optionalUser = userRepository.findById(userId);
+        if (optionalUser.isEmpty()) {
+            throw new EntityNotFoundException("회원이 존재하지 않습니다. (ID: " + userId + ")");
+        }
+        UserEntity userEntity = optionalUser.get();
+        return userEntity;
+    }
+    
+    
     private String createUserKey(Long userId) {
         String key = "user:" + userId;
         return key;

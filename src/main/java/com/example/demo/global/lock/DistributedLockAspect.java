@@ -1,4 +1,4 @@
-package com.example.demo.global.aop;
+package com.example.demo.global.lock;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,11 +10,6 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.redisson.api.RLock;
 import org.springframework.stereotype.Component;
-
-import com.example.demo.global.annotation.DistributedLock;
-import com.example.demo.global.config.RedisLockManager;
-import com.example.demo.global.exception.LockAcquisitionFailedException;
-import com.example.demo.global.util.CustomSpringELParser;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,13 +46,14 @@ public class DistributedLockAspect {
                 signature.getParameterNames(), joinPoint.getArgs(), distributedLock.key());
         log.info("keyBase: {}", keyBase);
         
-        // 2. 락 키 목록 생성 (ex. COUPON:1 / STOCK:1, STOCK:3)
+        // 2. 락 키 목록 생성 (ex. COUPON:1, COUPON:2 / STOCK:1, STOCK:3)
         List<String> lockKeys = createLockKeys(distributedLock.keyPrefix(), keyBase);
         log.info("락 획득 시도: {}", lockKeys);
-
+        
         // 3. MultiLock 생성
         RLock multiLock = createMultiLock(lockKeys);
 
+        
         boolean acquired = false;
         try {
             // 4. 모든 락 획득 시도 (true:락획득, false:대기시간 초과)
@@ -83,8 +79,8 @@ public class DistributedLockAspect {
                 log.info("락 해제: {}", lockKeys);
             }
         }
-    }
 
+    }
     private List<String> createLockKeys(String prefix, Object keyBase) {
         List<String> lockKeys = new ArrayList<>();
 

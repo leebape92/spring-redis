@@ -1,4 +1,4 @@
-package com.example.demo.global.exception;
+package com.example.demo.global.lock;
 
 // 분산 락을 waitTime 안에 획득하지 못했을 때 발생하는 예외
 // 기존에는 락 획득 실패 시 false를 반환했는데,

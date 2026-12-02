@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.domain.coupon.dto.CouponIssueRequestDto;
-import com.example.demo.domain.coupon.service.CouponIssueFacade;
+import com.example.demo.domain.coupon.facade.CouponIssueFacade;
+import com.example.demo.global.utils.RedisUtil;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,11 +19,17 @@ import lombok.RequiredArgsConstructor;
 public class CouponController {
 
     private final CouponIssueFacade couponIssueFacade;
-
+    private final RedisUtil redisUtil;
+    
     @PostMapping("/issue")
     public ResponseEntity<Void> issueCoupon(@RequestBody CouponIssueRequestDto couponIssueRequestDto) {
-        // Facade를 호출하여 락과 트랜잭션을 한꺼번에 처리
-        // 실패 시 예외가 발생하고 GlobalExceptionHandler 에서 에러 응답을 만듦
+        // 락 걸기 전에 3초 내 재요청 차단
+        String key = "coupon:request:" + couponIssueRequestDto.getCouponId() + ":" + couponIssueRequestDto.getUserId();
+        boolean firstRequest = redisUtil.setIfAbsent(key, "1", 3);
+        if (!firstRequest) {
+            throw new IllegalStateException("잠시 후 다시 시도해주세요.");
+        }
+
         couponIssueFacade.issueCoupon(couponIssueRequestDto);
 
         ResponseEntity<Void> response = ResponseEntity.ok().build();

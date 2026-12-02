@@ -3,13 +3,13 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/redis?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     username: root
-    password: 1234!
+    password: 12341!
 
   data:
     redis:
       host: localhost
       port: 6379
-      password: 
+      password: mypassword
 
   jpa:
     hibernate:

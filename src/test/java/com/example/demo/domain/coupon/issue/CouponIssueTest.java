@@ -1,4 +1,4 @@
-package com.example.demo.coupon;
+package com.example.demo.domain.coupon.issue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,7 +20,7 @@ import com.example.demo.domain.coupon.entity.CouponEntity;
 import com.example.demo.domain.coupon.entity.CouponIssueEntity;
 import com.example.demo.domain.coupon.repository.CouponIssueRepository;
 import com.example.demo.domain.coupon.repository.CouponRepository;
-import com.example.demo.domain.coupon.service.CouponIssueFacade;
+import com.example.demo.domain.coupon.facade.CouponIssueFacade;
 import com.example.demo.domain.coupon.service.CouponService;
 
 import jakarta.persistence.EntityNotFoundException;

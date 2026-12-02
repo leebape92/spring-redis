@@ -1,10 +1,8 @@
-package com.example.demo.global.util;
+package com.example.demo.global.lock;
 
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
-
-import lombok.extern.log4j.Log4j2;
 
 // SpEL(Spring Expression Language) : 표현 언어
 // @DistributedLock(key = "#couponIssueRequestDto.couponId") 처럼 문자열로 적은 표현식을
@@ -19,7 +17,6 @@ import lombok.extern.log4j.Log4j2;
 //    context 에 넣어둔 파라미터 객체를 리플렉션으로 접근해서 getOrderItemRequests() 호출
 // 3. 데이터 가공 및 결과 생성
 //    각 요소마다 getProductId()를 호출해서 결과값들(예: 101, 102)을 새로운 ArrayList로 만듦
-@Log4j2
 public class CustomSpringELParser {
 
     // 파서는 상태가 없으므로 매번 생성하지 않고 재사용

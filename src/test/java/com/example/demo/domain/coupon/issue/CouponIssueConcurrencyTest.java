@@ -1,4 +1,4 @@
-package com.example.demo.coupon;
+package com.example.demo.domain.coupon.issue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,7 +26,7 @@ import com.example.demo.domain.coupon.entity.CouponEntity;
 import com.example.demo.domain.coupon.entity.CouponIssueEntity;
 import com.example.demo.domain.coupon.repository.CouponIssueRepository;
 import com.example.demo.domain.coupon.repository.CouponRepository;
-import com.example.demo.domain.coupon.service.CouponIssueFacade;
+import com.example.demo.domain.coupon.facade.CouponIssueFacade;
 import com.example.demo.domain.coupon.service.CouponService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -86,8 +86,8 @@ class CouponIssueConcurrencyTest { // Concurrency:동시성,병행성
     void tearDown() {
         // 발급 이력 먼저 삭제 후 쿠폰 삭제
         List<CouponIssueEntity> issueList = couponIssueRepository.findByCouponId(couponId);
-        couponIssueRepository.deleteAll(issueList);
         couponRepository.deleteById(couponId);
+        couponIssueRepository.deleteAll(issueList);
     }
 
     @Test
@@ -96,7 +96,11 @@ class CouponIssueConcurrencyTest { // Concurrency:동시성,병행성
     void concurrency_100_users() throws InterruptedException {
         // when : 유저 1~100번이 동시에 요청
         int requestCount = 100;
+        
+        // 임의 유저 생성
         List<CouponIssueRequestDto> requests = createRequestsForDifferentUsers(requestCount);
+        
+        
         IssueResult issueResult = issueConcurrently(requests);
 
         // then
@@ -184,7 +188,9 @@ class CouponIssueConcurrencyTest { // Concurrency:동시성,병행성
 
         AtomicInteger successCount = new AtomicInteger();
         AtomicInteger failCount = new AtomicInteger();
-
+        
+        long start = System.currentTimeMillis();
+        
         for (CouponIssueRequestDto requestDto : requests) {
             // 람다 대신 Runnable 익명 클래스로 작업 정의
             Runnable issueTask = new Runnable() {
@@ -207,12 +213,15 @@ class CouponIssueConcurrencyTest { // Concurrency:동시성,병행성
 
         latch.await();
         executorService.shutdown();
+        
+        long elapsedMillis = System.currentTimeMillis() - start;
+        log.info("소요 시간 {}ms", System.currentTimeMillis() - start);  // await 바로 다음
 
-        IssueResult issueResult = new IssueResult(successCount.get(), failCount.get());
+        IssueResult issueResult = new IssueResult(successCount.get(), failCount.get(), elapsedMillis);
         return issueResult;
     }
 
-    // 성공/실패 건수를 묶어서 반환하기 위한 record
-    private record IssueResult(int successCount, int failCount) {
+    // 성공/실패 건수와 소요 시간을 묶어서 반환하기 위한 record
+    private record IssueResult(int successCount, int failCount, long elapsedMillis) {
     }
 }
