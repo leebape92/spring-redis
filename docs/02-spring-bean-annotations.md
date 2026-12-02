@@ -10,16 +10,16 @@
 
 ## 한눈에 보기
 
-| 어노테이션 | 붙이는 곳 | 용도 | 이 프로젝트 예 |
+| 어노테이션 | 용도 | 프로젝트 예시 |
 |---|---|---|---|
-| `@Configuration` | 클래스 | **설정 클래스**. 안에서 `@Bean` 으로 빈을 직접 만들어 등록 | `RedisConfig` |
-| `@Bean` | 메서드 | 메서드가 반환한 객체를 빈으로 등록. **외부 라이브러리 객체**를 등록할 때 사용 | `redisTemplate()`, `redissonClient()` |
-| `@Component` | 클래스 | 내가 만든 클래스를 **그대로 빈으로 등록** (컴포넌트 스캔) | `RedisLockManager`, `RedisUtil`, Facade |
-| `@Service` | 클래스 | `@Component` + "비즈니스 로직" 이라는 의미 | `CouponService` |
-| `@Repository` | 클래스 | `@Component` + "DB 접근" 이라는 의미 (예외 변환) | JPA Repository 인터페이스는 생략 가능 |
-| `@RestController` | 클래스 | `@Controller` + `@ResponseBody`. JSON 응답 API | `CouponController` |
-| `@RestControllerAdvice` | 클래스 | 컨트롤러 전역 예외 처리 | `GlobalExceptionHandler` |
-| `@Aspect` | 클래스 | **AOP 클래스** 표시. 단독으로는 빈 등록이 안 되므로 `@Component` 와 같이 사용 | `DistributedLockAspect` |
+| `@Configuration` | **설정 클래스**. 안에서 `@Bean` 으로 빈을 직접 만들어 등록 | `RedisConfig` |
+| `@Bean` | 메서드가 반환한 객체를 빈으로 등록. **외부 라이브러리 객체**를 등록할 때 사용 | `redisTemplate()`, `redissonClient()` |
+| `@Component` | 내가 만든 클래스를 **그대로 빈으로 등록** (컴포넌트 스캔) | `RedisLockManager`, `RedisUtil`, Facade |
+| `@Service` | `@Component` + "비즈니스 로직" 이라는 의미 | `CouponService` |
+| `@Repository` | `@Component` + "DB 접근" 이라는 의미 (예외 변환) | JPA Repository 인터페이스는 생략 가능 |
+| `@RestController` | `@Controller` + `@ResponseBody`. JSON 응답 API | `CouponController` |
+| `@RestControllerAdvice` | 컨트롤러 전역 예외 처리 | `GlobalExceptionHandler` |
+| `@Aspect` | **AOP 클래스** 표시. 단독으로는 빈 등록이 안 되므로 `@Component` 와 같이 사용 | `DistributedLockAspect` |
 
 ---
 
